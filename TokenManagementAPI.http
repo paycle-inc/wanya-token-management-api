@@ -1,0 +1,165 @@
+@TokenManagementAPI_HostAddress = http://localhost:5297
+
+GET {{TokenManagementAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+### Token Management API - Authentication & Database Tests
+
+@baseUrl = https://localhost:7000
+@contentType = application/json
+
+###
+# Login with admin user
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+# Login with regular user
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "user",
+  "password": "user123"
+}
+
+###
+# Login with test user
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser",
+  "password": "test123"
+}
+
+###
+# Invalid login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "invalid",
+  "password": "wrong"
+}
+
+###
+# Get current user info (requires token)
+# First login to get a token, then replace YOUR_TOKEN_HERE with the actual token
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+# Validate token
+POST {{baseUrl}}/api/auth/validate
+Content-Type: {{contentType}}
+
+"YOUR_TOKEN_HERE"
+
+###
+# Get weather forecast (protected endpoint)
+GET {{baseUrl}}/WeatherForecast
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+# Try to access protected endpoint without token (should fail)
+GET {{baseUrl}}/WeatherForecast
+
+### ========== DATABASE ENDPOINTS ==========
+
+###
+# Get all users (Admin only)
+GET {{baseUrl}}/api/users
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+
+###
+# Get specific user by ID
+GET {{baseUrl}}/api/users/1
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+# Update user profile
+PUT {{baseUrl}}/api/users/2
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Updated",
+  "lastName": "User",
+  "email": "updated@example.com"
+}
+
+###
+# Admin update user (including role and status)
+PUT {{baseUrl}}/api/users/2
+Authorization: Bearer YOUR_ADMIN_TOKEN_HERE
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Admin Updated",
+  "lastName": "User",
+  "email": "admin-updated@example.com",
+  "role": "User",
+  "isActive": true
+}
+
+###
+# Get user's active tokens
+GET {{baseUrl}}/api/users/1/tokens
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+# Revoke a specific token
+DELETE {{baseUrl}}/api/users/1/tokens/1
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### ========== HEALTH CHECKS ==========
+
+###
+# General health check
+GET {{baseUrl}}/health
+
+###
+# Database readiness health check
+GET {{baseUrl}}/health/ready
+
+### ========== SAMPLE WORKFLOW ==========
+
+###
+# 1. Login as admin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+# 2. Use the token from step 1 to get all users
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{ADMIN_TOKEN_FROM_STEP_1}}
+
+###
+# 3. Get specific user details
+GET {{baseUrl}}/api/users/2
+Authorization: Bearer {{ADMIN_TOKEN_FROM_STEP_1}}
+
+###
+# 4. Update user profile
+PUT {{baseUrl}}/api/users/2
+Authorization: Bearer {{ADMIN_TOKEN_FROM_STEP_1}}
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Modified",
+  "lastName": "TestUser",
+  "role": "User"
+}
